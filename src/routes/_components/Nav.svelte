@@ -22,8 +22,7 @@
 		},
 		{
 			href: '/desktop',
-			text: 'Desktop',
-			new: true
+			text: 'Desktop'
 		},
 		{
 			href: '/community',
