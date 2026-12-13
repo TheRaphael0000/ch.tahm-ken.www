@@ -37,14 +37,6 @@
 		buttonText="Visit Website"
 		text="League of Legends Challenge Tracker & Leaderboards by DarkIntaqt.com"
 	/>
-	<!-- loldb -->
-	<Community
-		href="https://loldb.info/"
-		name="LoLDB"
-		src="/img/loldb_info.png"
-		buttonText="Visit Website"
-		text="LoLDB, the complete League of Legends database with champions, skins, chromas, items, mythic shop content, and more!"
-	/>
 
 	<H2>Developement Discord</H2>
 
