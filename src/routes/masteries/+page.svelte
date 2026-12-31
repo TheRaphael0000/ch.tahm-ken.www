@@ -83,6 +83,22 @@
 		10: 75600
 	};
 
+	// Champions that are not needed by the optimizer and are not mastery 10 yet.
+	const notNeededVirtuosoChampions: string[] = $derived.by(() => {
+		if (!virtuosoReport) return [];
+		const needed = new Set(optimizedVirtuosoChampions);
+		return champions
+			.filter((champion) => {
+				const points = playerMasteriesMap.get(champion.key)?.championPoints ?? 0;
+				return points < masteryPoints[10] && !needed.has(champion.id);
+			})
+			.map((champion) => champion.id);
+	});
+
+	const notNeededChampions: string[] = $derived(
+		optimizeVirtuosoSelected ? notNeededVirtuosoChampions : []
+	);
+
 	const championsMasteryPoints = $derived(
 		champions.map((c) => playerMasteriesMap.get(c.key)?.championPoints ?? 0)
 	);
@@ -476,7 +492,9 @@
 								</td>
 								<td class="text-right">
 									<label for="virtuoso_optimize" class="flex cursor-pointer justify-end">
-										{numberFormat.format(virtuosoReport.virtuoso_size - virtuosoReport.already_complete)}
+										{numberFormat.format(
+											virtuosoReport.virtuoso_size - virtuosoReport.already_complete
+										)}
 									</label>
 								</td>
 								<td colspan="3">
@@ -487,13 +505,13 @@
 											{/snippet}
 											<p>
 												These are the champions you still need to reach mastery 10 to complete every
-												Virtuoso challenge using the fewest mastery points possible.
-												Some champions count toward multiple roles. For example, Ahri is both an Assassin
-												and a Mage, so leveling her can help complete two challenges at once.
-												Many champion combinations can complete every challenge. This optimizer picks
-												the combination that requires the least additional mastery points based on your
-												current champion masteries.
-												Please note that the Fighter challenge requires more champions to be released.
+												Virtuoso challenge using the fewest mastery points possible. Some champions
+												count toward multiple roles. For example, Ahri is both an Assassin and a
+												Mage, so leveling her can help complete two challenges at once. Many
+												champion combinations can complete every challenge. This optimizer picks the
+												combination that requires the least additional mastery points based on your
+												current champion masteries. Please note that the Fighter challenge requires
+												more champions to be released.
 											</p>
 										</Tooltip>
 									</label>
@@ -524,6 +542,7 @@
 			{topChampions}
 			{textfilterChampions}
 			{selectedChampions}
+			{notNeededChampions}
 			readOnly
 		></ChampionPool>
 	</div>

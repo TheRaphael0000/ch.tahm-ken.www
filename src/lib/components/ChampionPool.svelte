@@ -12,6 +12,7 @@
 		topChampions = $bindable([]),
 		lowOpacityChampions = $bindable([]),
 		hiddenChampions = $bindable([]),
+		notNeededChampions = $bindable([]),
 		readOnly = false,
 		champoionsSortFunction = defaultChampionsSort
 	} = $props();
@@ -75,8 +76,12 @@
 		<Tooltip>
 			{#snippet text()}
 				<button
-					class="relative m-1 ring-amber-400 transition-all duration-75"
-					class:ring-2={selectedChampions.includes(champion.id)}
+					class="relative m-1 transition-all duration-75"
+					class:ring-2={selectedChampions.includes(champion.id) ||
+						notNeededChampions.includes(champion.id)}
+					class:ring-amber-400={selectedChampions.includes(champion.id)}
+					class:ring-red-500={notNeededChampions.includes(champion.id) &&
+						!selectedChampions.includes(champion.id)}
 					class:cursor-pointer={!readOnly && (canSelect || selectedChampions.includes(champion.id))}
 					onclick={(e) => championClick(e, champion.id)}
 					class:opacity-35={lowOpacityChampions.includes(champion.id)}
