@@ -23,6 +23,7 @@ def create_row(challenge_k, ids):
     );
     """
 
+
 def create_template(rows):
     rows = "".join(rows)
 
@@ -54,7 +55,6 @@ for challenge_k, challenge in challenges.items():
 for tag, champs in champions_by_tag.items():
     champs_ids = [int(c["key"]) for c in champs]
     rows.append(create_row(f"303408-{tag}", champs_ids))
-
 
 template = create_template(rows)
 open("src/data.rs", "w").write(template)

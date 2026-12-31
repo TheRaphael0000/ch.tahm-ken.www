@@ -3,6 +3,7 @@ use wasm_bindgen::prelude::*;
 mod challenges;
 mod data;
 mod data_transform;
+mod virtuoso_optimizer;
 mod tests;
 mod tools;
 use crate::challenges::complete_comp;

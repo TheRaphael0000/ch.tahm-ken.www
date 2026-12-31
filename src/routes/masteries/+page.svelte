@@ -14,9 +14,54 @@
 	import PlayerSearch from '$lib/components/PlayerSearch.svelte';
 	import Tooltip from '$lib/components/Tooltip.svelte';
 	import { masteryLevelToColor, numberFormat } from '$lib/utils';
+	import { browser } from '$app/environment';
+	import init, { optimize_virtuoso } from 'wasm-optimizer/wasm_optimizer.js';
 
 	let playerData: any = $state(undefined);
 	let textfilterChampions: string = $state('');
+	let virtuosoReport: any = $state(undefined);
+	let optimizerReady: Promise<any> | undefined;
+	let optimizeVirtuosoSelected: boolean = $state(false);
+
+	async function OptimizeVirtuoso(data: any) {
+		optimizerReady ??= init();
+		await optimizerReady;
+		return optimize_virtuoso(data.champion_masteries ?? []);
+	}
+
+	$effect(() => {
+		const data = playerData;
+		if (!browser || !data) {
+			virtuosoReport = undefined;
+			return;
+		}
+
+		let cancelled = false;
+		OptimizeVirtuoso(data)
+			.then((result) => {
+				if (!cancelled) virtuosoReport = result;
+			})
+			.catch((error) => {
+				console.error('Failed to optimize champion virtuoso', error);
+				if (!cancelled) virtuosoReport = undefined;
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	// Champions selected by the optimizer that still need mastery points.
+	const optimizedVirtuosoChampions: string[] = $derived.by(() => {
+		return (virtuosoReport?.selected ?? [])
+			.filter((champion: any) => champion.needed > 0)
+			.map((champion: any) => championsMapKey.get(String(champion.key))?.id)
+			.filter((id: string | undefined): id is string => id != undefined);
+	});
+
+	const selectedChampions: string[] = $derived(
+		optimizeVirtuosoSelected ? optimizedVirtuosoChampions : []
+	);
 
 	const playerMasteriesMap: Map<string, any> = $derived.by(
 		() => new Map(playerData?.champion_masteries?.map((c: any) => [c?.championId?.toString(), c]))
@@ -129,6 +174,7 @@
 	function resetFilters() {
 		masteryFilter = defaultMasteryFilter;
 		virtuosoFilter = defaultVirtuosoFilter;
+		optimizeVirtuosoSelected = false;
 	}
 
 	function computeMissingPoints(
@@ -204,7 +250,7 @@
 				<Button onclick={resetFilters}>Clear</Button>
 			</PlayerSearch>
 		</div>
-		<div class="bg-bg-light flex flex-col gap-3 -m-3 p-3">
+		<div class="bg-bg-light -m-3 flex flex-col gap-3 p-3">
 			<!-- Filters -->
 			<div class="flex justify-center gap-3">
 				<Tooltip>
@@ -371,8 +417,8 @@
 										bind:group={virtuosoFilter}
 									/>
 								</td>
-								<td>
-									<label for={legacyId as string} class="flex cursor-pointer">
+								<td class="text-right">
+									<label for={legacyId as string} class="flex cursor-pointer justify-end">
 										{challengeNew.availableIds.length}
 									</label>
 								</td>
@@ -415,6 +461,51 @@
 							</tr>
 						{/each}
 					</tbody>
+					{#if virtuosoReport}
+						<tfoot>
+							<tr>
+								<td>
+									<label class="inline-flex cursor-pointer items-center gap-2">
+										<input
+											type="checkbox"
+											class="cursor-pointer"
+											id="virtuoso_optimize"
+											bind:checked={optimizeVirtuosoSelected}
+										/>
+									</label>
+								</td>
+								<td class="text-right">
+									<label for="virtuoso_optimize" class="flex cursor-pointer justify-end">
+										{numberFormat.format(virtuosoReport.virtuoso_size - virtuosoReport.already_complete)}
+									</label>
+								</td>
+								<td colspan="3">
+									<label for="virtuoso_optimize" class="flex cursor-pointer">
+										<Tooltip width="24rem">
+											{#snippet text()}
+												<HelpText>Optimized Virtuoso</HelpText>
+											{/snippet}
+											<p>
+												These are the champions you still need to reach mastery 10 to complete every
+												Virtuoso challenge using the fewest mastery points possible.
+												Some champions count toward multiple roles. For example, Ahri is both an Assassin
+												and a Mage, so leveling her can help complete two challenges at once.
+												Many champion combinations can complete every challenge. This optimizer picks
+												the combination that requires the least additional mastery points based on your
+												current champion masteries.
+												Please note that the Fighter challenge requires more champions to be released.
+											</p>
+										</Tooltip>
+									</label>
+								</td>
+								<td class="text-right">
+									<label for="virtuoso_optimize" class="flex cursor-pointer justify-end">
+										{numberFormat.format(virtuosoReport.mastery_still_needed)} pts
+									</label>
+								</td>
+							</tr>
+						</tfoot>
+					{/if}
 				</table>
 			</div>
 		</div>
@@ -427,7 +518,13 @@
 				bind:value={textfilterChampions}
 			/>
 		</div>
-		<ChampionPool {playerData} {lowOpacityChampions} {topChampions} {textfilterChampions}
+		<ChampionPool
+			{playerData}
+			{lowOpacityChampions}
+			{topChampions}
+			{textfilterChampions}
+			{selectedChampions}
+			readOnly
 		></ChampionPool>
 	</div>
 </div>

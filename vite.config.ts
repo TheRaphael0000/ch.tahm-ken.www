@@ -35,7 +35,15 @@ export default defineConfig(({ mode }) => {
 	return {
 		plugins: [sveltekit(), tailwindcss()],
 		server: {
-			proxy: proxy
+			proxy: proxy,
+			watch: {
+				ignored: [
+					'**/datadragon/**',
+					'**/build/**',
+					'**/.svelte-kit/**',
+					'**/wasm-optimizer/target/**'
+				]
+			}
 		}
 	};
 });

@@ -12,6 +12,7 @@
 		topChampions = $bindable([]),
 		lowOpacityChampions = $bindable([]),
 		hiddenChampions = $bindable([]),
+		readOnly = false,
 		champoionsSortFunction = defaultChampionsSort
 	} = $props();
 
@@ -58,6 +59,7 @@
 	}
 
 	function championClick(event: any, id: string) {
+		if (readOnly) return;
 		if (selectedChampions.includes(id)) {
 			selectedChampions.splice(selectedChampions.indexOf(id), 1);
 		} else {
@@ -75,7 +77,7 @@
 				<button
 					class="relative m-1 ring-amber-400 transition-all duration-75"
 					class:ring-2={selectedChampions.includes(champion.id)}
-					class:cursor-pointer={canSelect || selectedChampions.includes(champion.id)}
+					class:cursor-pointer={!readOnly && (canSelect || selectedChampions.includes(champion.id))}
 					onclick={(e) => championClick(e, champion.id)}
 					class:opacity-35={lowOpacityChampions.includes(champion.id)}
 				>
